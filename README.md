@@ -11,6 +11,7 @@ This repository contains a flight reliability BI package built from the four att
 - `MEASURES.dax` - DAX measures for reliability, delay, and volume analysis.
 - `POWER_QUERY.md` - Power Query import and report setup instructions.
 - `dashboard/flight_reliability.html` - standalone preview dashboard.
+- `US_Flight_Reliability.pbix` - native Power BI Desktop report file with embedded model and report pages.
 - `scripts/build_bi.py` - reproducible cleaning, modeling, and dashboard build script.
 - `ASSIGNMENT_PART2_REPORT.md` - Part 2 justification report with exactly six element paragraphs and a conclusion.
 
@@ -33,3 +34,5 @@ Power BI Desktop can import the cleaned CSV tables directly. Follow `POWER_QUERY
 ## Assignment 2 dashboard specification
 
 The standalone preview contains exactly six dashboard elements: KPI strip, monthly volume/on-time combo, airline comparison, airport comparison, delay distribution, and operational detail/heatmap. It includes date-from/date-to, airline, origin airport, destination airport, and delay-category slicers; the HTML preview and Power BI documentation define cross-filtering behavior.
+
+The `.pbix` is a saved Power BI Desktop copy of the loaded US flight reliability report (January 2025–August 2026). It contains a native embedded `DataModel` and report definitions; the report has 7 pages and 39 visual definitions.

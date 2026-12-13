@@ -1,5 +1,6 @@
 import csv
 import re
+import zipfile
 from pathlib import Path
 
 
@@ -78,6 +79,20 @@ def main():
     element_headings = re.findall(r'^## Element ([1-6]):', report, flags=re.MULTILINE)
     checks.append(("Exactly six report justifications", sorted(element_headings) == ["1", "2", "3", "4", "5", "6"], len(element_headings)))
     checks.append(("Report conclusion present", "## Conclusion" in report and "Operational decisions" in report and "Strategic decisions" in report, "Conclusion section"))
+
+    pbix = ROOT / "US_Flight_Reliability.pbix"
+    pbix_valid = False
+    pbix_details = "missing"
+    if pbix.is_file() and zipfile.is_zipfile(pbix):
+        with zipfile.ZipFile(pbix) as archive:
+            names = set(archive.namelist())
+            pbix_valid = (
+                "DataModel" in names
+                and "Report/definition/report.json" in names
+                and "Report/definition/pages/pages.json" in names
+            )
+            pbix_details = f"{pbix.stat().st_size} bytes, embedded model and report definitions present"
+    checks.append(("Native PBIX package", pbix_valid, pbix_details))
 
     failed = [check for check in checks if not check[1]]
     for name, ok, detail in checks:
