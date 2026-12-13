@@ -1,0 +1,51 @@
+{
+  "cleaning_steps": [
+    "Preserved every original attachment unchanged under data/.",
+    "Applied Power Query-style trimming and null normalization to text fields.",
+    "Upper-cased normalized airline, airport, state, destination, and cancellation-code keys.",
+    "Parsed source dates and ISO YYYY-MM-DD date values.",
+    "Coerced numeric fields to integer or decimal types; blank numeric values remain null where applicable.",
+    "Removed duplicate airline and airport dimension keys before loading dimension CSVs.",
+    "Normalized source column names and units into consistent fact-table fields.",
+    "Derived Year, Month, Quarter, Day, DayOfWeek, OnTime, and route-compatible airport keys.",
+    "Defined OnTime as cancelled=0, diverted=0, and arrival delay 15 or less.",
+    "Added surrogate FlightKey and DailyAirportKey values."
+  ],
+  "source_files": {
+    "d68e454e-df25-4a9e-889f-e3a9f7de9eb0-airlines.csv": {
+      "bytes": 966,
+      "rows": 14,
+      "sha256": "cc6abe4085922ead03c1efec9f71fb889e3a7182f59041efd2e05a963664d2da"
+    },
+    "02be51b3-382d-478c-874a-6863a99e0502-airports.csv": {
+      "bytes": 41456,
+      "rows": 361,
+      "sha256": "092b7a7f33d2d2cd9d4a06d4b8497f05c06978e3c5c1937ce4737276c41c17a5"
+    },
+    "2606fd0a-0933-40a4-8758-806b67f4342e-flights_sample.csv": {
+      "bytes": 89497807,
+      "rows": 500000,
+      "sha256": "00fb4d09f5e4f0d6a3325e8ae1d47c8dc4b2c28b12846b1bafbc5ee3aed69775"
+    },
+    "3a08f37c-b093-4e6c-98be-10875abf9f9b-daily_airport_stats.csv": {
+      "bytes": 11078359,
+      "rows": 202872,
+      "sha256": "e26397406bc1f69326af3bc57f64db82ad1dbf7119ea46588e67767e3ecc416e"
+    }
+  },
+  "cleaned_outputs": {
+    "DimAirline.csv": 14,
+    "DimAirport.csv": 361,
+    "DimDate.csv": 608,
+    "FactFlights.csv": 500000,
+    "FactDailyAirportStats.csv": 202872
+  },
+  "quality_checks": {
+    "flight_rows_with_missing_airline_key": 0,
+    "flight_rows_with_missing_origin": 0,
+    "flight_rows_with_missing_destination": 0,
+    "daily_rows_with_missing_airport": 0,
+    "duplicate_airline_dimension_keys_removed": 0,
+    "duplicate_airport_dimension_keys_removed": 0
+  }
+}

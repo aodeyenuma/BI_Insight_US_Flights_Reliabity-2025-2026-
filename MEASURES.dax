@@ -1,0 +1,233 @@
+// Core volume and reliability measures
+Flights =
+COUNTROWS ( FactFlights )
+
+Cancelled Flights =
+CALCULATE (
+    COUNTROWS ( FactFlights ),
+    FILTER ( FactFlights, FactFlights[Cancelled] = 1 )
+)
+
+Cancellation % =
+VAR Cancelled = [Cancelled Flights]
+VAR AllFlights = [Flights]
+RETURN
+    DIVIDE ( Cancelled, AllFlights )
+
+Diverted Flights =
+CALCULATE (
+    COUNTROWS ( FactFlights ),
+    FILTER ( FactFlights, FactFlights[Diverted] = 1 )
+)
+
+Diversion % =
+DIVIDE ( [Diverted Flights], [Flights] )
+
+Completed Flights =
+CALCULATE (
+    COUNTROWS ( FactFlights ),
+    FILTER (
+        FactFlights,
+        FactFlights[Cancelled] = 0
+            && FactFlights[Diverted] = 0
+    )
+)
+
+On-Time Flights =
+CALCULATE (
+    COUNTROWS ( FactFlights ),
+    FILTER (
+        FactFlights,
+        FactFlights[OnTime] = 1
+    )
+)
+
+On-Time % =
+DIVIDE ( [On-Time Flights], [Completed Flights] )
+
+Delayed Arrival Flights =
+CALCULATE (
+    COUNTROWS ( FactFlights ),
+    FILTER (
+        FactFlights,
+        FactFlights[Cancelled] = 0
+            && FactFlights[Diverted] = 0
+            && FactFlights[ArrivalDel15] = 1
+    )
+)
+
+Delayed Flight % =
+DIVIDE ( [Delayed Arrival Flights], [Completed Flights] )
+
+Average Arrival Delay (Minutes) =
+VAR CompletedRows =
+    FILTER (
+        FactFlights,
+        FactFlights[Cancelled] = 0
+            && FactFlights[Diverted] = 0
+    )
+VAR DelaySum =
+    SUMX (
+        CompletedRows,
+        COALESCE ( FactFlights[ArrivalDelayMinutes], 0 )
+    )
+RETURN
+    DIVIDE ( DelaySum, [Completed Flights] )
+
+Total Arrival Delay (Minutes) =
+SUMX (
+    FILTER (
+        FactFlights,
+        FactFlights[Cancelled] = 0
+            && FactFlights[Diverted] = 0
+    ),
+    COALESCE ( FactFlights[ArrivalDelayMinutes], 0 )
+)
+
+Average Departure Delay (Minutes) =
+VAR CompletedRows =
+    FILTER (
+        FactFlights,
+        FactFlights[Cancelled] = 0
+            && FactFlights[Diverted] = 0
+    )
+RETURN
+    DIVIDE (
+        SUMX (
+            CompletedRows,
+            COALESCE ( FactFlights[DepartureDelayMinutes], 0 )
+        ),
+        [Completed Flights]
+    )
+
+Carrier Delay (Minutes) =
+SUM ( FactFlights[CarrierDelayMinutes] )
+
+Weather Delay (Minutes) =
+SUM ( FactFlights[WeatherDelayMinutes] )
+
+NAS Delay (Minutes) =
+SUM ( FactFlights[NASDelayMinutes] )
+
+Security Delay (Minutes) =
+SUM ( FactFlights[SecurityDelayMinutes] )
+
+Late Aircraft Delay (Minutes) =
+SUM ( FactFlights[LateAircraftDelayMinutes] )
+
+// Time intelligence
+Prior Year Flights =
+CALCULATE (
+    [Flights],
+    DATEADD ( DimDate[Date], -1, YEAR )
+)
+
+Prior Year On-Time % =
+CALCULATE (
+    [On-Time %],
+    DATEADD ( DimDate[Date], -1, YEAR )
+)
+
+Flights YoY Change =
+VAR CurrentFlights = [Flights]
+VAR PreviousFlights = [Prior Year Flights]
+RETURN
+    DIVIDE ( CurrentFlights - PreviousFlights, PreviousFlights )
+
+YTD Flights =
+TOTALYTD ( [Flights], DimDate[Date] )
+
+YTD On-Time % =
+CALCULATE (
+    [On-Time %],
+    DATESYTD ( DimDate[Date] )
+)
+
+YTD Cancellation % =
+CALCULATE (
+    [Cancellation %],
+    DATESYTD ( DimDate[Date] )
+)
+
+// Ranking and airport/route measures
+Top Airline Rank =
+RANKX (
+    ALL ( DimAirline[AirlineCode] ),
+    [On-Time %],
+    ,
+    DESC,
+    DENSE
+)
+
+Top Ranked Airline =
+VAR TopRank = [Top Airline Rank]
+RETURN
+    CALCULATE (
+        MAX ( DimAirline[AirlineName] ),
+        FILTER (
+            ALL ( DimAirline[AirlineCode] ),
+            [Top Airline Rank] = 1
+        )
+    )
+
+Origin Airport Flights =
+CALCULATE (
+    [Flights],
+    USERELATIONSHIP ( DimAirport[AirportKey], FactFlights[Origin] )
+)
+
+Destination Airport Flights =
+CALCULATE (
+    [Flights],
+    USERELATIONSHIP ( DimAirport[AirportKey], FactFlights[Destination] )
+)
+
+Route Flights =
+VAR Routes =
+    FILTER (
+        FactFlights,
+        NOT ISBLANK ( FactFlights[Origin] )
+            && NOT ISBLANK ( FactFlights[Destination] )
+    )
+RETURN
+    COUNTROWS ( Routes )
+
+Route On-Time % =
+VAR RouteFlights =
+    FILTER (
+        FactFlights,
+        NOT ISBLANK ( FactFlights[Origin] )
+            && NOT ISBLANK ( FactFlights[Destination] )
+    )
+RETURN
+    DIVIDE (
+        SUMX ( RouteFlights, FactFlights[OnTime] ),
+        COUNTROWS (
+            FILTER (
+                RouteFlights,
+                FactFlights[Cancelled] = 0
+                    && FactFlights[Diverted] = 0
+            )
+        )
+    )
+
+Airport Average Arrival Delay =
+CALCULATE (
+    [Average Arrival Delay (Minutes)],
+    KEEPFILTERS ( DimAirport )
+)
+
+Scheduled Airport Departures =
+SUM ( FactDailyAirportStats[ScheduledDepartures] )
+
+Daily Cancelled Flights =
+SUM ( FactDailyAirportStats[CancelledFlights] )
+
+Daily Diverted Flights =
+SUM ( FactDailyAirportStats[DivertedFlights] )
+
+Daily Cancellation % =
+DIVIDE (
+    [Daily Cancelled Flights],
+    [Scheduled Airport Departures]
+)
