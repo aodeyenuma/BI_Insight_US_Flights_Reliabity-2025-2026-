@@ -1,1 +1,35 @@
-# BI_Insight_US_Flights_Reliabity-2025-2026-
+# US Flight Reliability BI
+
+This repository contains a flight reliability BI package built from the four attached CSV sources.
+
+## Deliverables
+
+- `data/` - original attached CSV files preserved unchanged.
+- `data/cleaned/` - Power BI-ready cleaned fact and dimension tables.
+- `CLEANING_REPORT.json` - source hashes, row counts, and cleaning summary.
+- `MODEL.md` - star schema and relationship definitions.
+- `MEASURES.dax` - DAX measures for reliability, delay, and volume analysis.
+- `POWER_QUERY.md` - Power Query import and report setup instructions.
+- `dashboard/flight_reliability.html` - standalone preview dashboard.
+- `scripts/build_bi.py` - reproducible cleaning, modeling, and dashboard build script.
+- `ASSIGNMENT_PART2_REPORT.md` - Part 2 justification report with exactly six element paragraphs and a conclusion.
+
+## Source coverage
+
+The flight sample contains 500,000 rows from 2025-01-01 through 2026-08-31. The attached airline and airport dimensions cover 14 airlines and 361 airports. The daily airport fact contains 202,872 rows.
+
+## Rebuild
+
+```powershell
+python scripts\build_bi.py
+```
+
+The source CSV filenames include attachment UUID prefixes. This is preserved by design.
+
+## Power BI
+
+Power BI Desktop can import the cleaned CSV tables directly. Follow `POWER_QUERY.md`, create the relationships in `MODEL.md`, and add the measures in `MEASURES.dax`. No public data was downloaded.
+
+## Assignment 2 dashboard specification
+
+The standalone preview contains exactly six dashboard elements: KPI strip, monthly volume/on-time combo, airline comparison, airport comparison, delay distribution, and operational detail/heatmap. It includes date-from/date-to, airline, origin airport, destination airport, and delay-category slicers; the HTML preview and Power BI documentation define cross-filtering behavior.
